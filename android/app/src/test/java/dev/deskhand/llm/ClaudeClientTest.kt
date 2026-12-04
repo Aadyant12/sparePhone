@@ -68,6 +68,42 @@ class ClaudeClientTest {
         assertEquals("observe", last.arr("tools")!!.filterIsInstance<JsonObject>().first().str("name"))
     }
 
+    private fun thinkingToolUse(id: String) =
+        200 to """{"content":[{"type":"thinking","thinking":"look at the screen","signature":"sig-$id"},{"type":"tool_use","id":"$id","name":"observe","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":100,"output_tokens":10}}"""
+
+    private fun thinkingTypes(req: JsonObject): List<List<String?>> =
+        req.arr("messages")!!.filterIsInstance<JsonObject>().filter { it.str("role") == "assistant" }
+            .map { m -> (m["content"] as JsonArray).filterIsInstance<JsonObject>().map { it.str("type") } }
+
+    @Test fun thinkingAfterACollapsedScreenIsDropped() = runBlocking {
+        val api = FakeApi(mutableListOf(thinkingToolUse("t1"), thinkingToolUse("t2"), thinkingToolUse("t3"), thinkingToolUse("t4"), toolUse("t5", "done", "{}")))
+        val client = ClaudeClient({ "k" }, { "claude-haiku-5-5" }, transport = api, sleep = {})
+        var n = 0
+        val r = client.runToolLoop("s", listOf(ContentBlock.Text("g")), tools, { name, _ ->
+            if (name == "observe") ToolOutcome.text("screen ${++n}", prunable = true) else ToolOutcome.terminal("ok")
+        }, maxSteps = 10, costCapUsd = 1.0)
+        assertEquals(LoopStatus.TERMINATED, r.status)
+        // Request 4 collapses screen 1 (sent after turn 1), so turns 2 and 3 lose their thinking; turn 1 keeps it.
+        val req4 = thinkingTypes(api.requests[3])
+        assertEquals(listOf("thinking", "tool_use"), req4[0])
+        assertEquals(listOf("tool_use"), req4[1])
+        assertEquals(listOf("tool_use"), req4[2])
+    }
+
+    @Test fun signatureErrorDropsThinkingAndRetriesOnce() = runBlocking {
+        val api = FakeApi(mutableListOf(
+            thinkingToolUse("t1"),
+            400 to """{"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block."}}""",
+            toolUse("t2", "done", "{}"),
+        ))
+        val client = ClaudeClient({ "k" }, { "claude-haiku-5-5" }, transport = api, sleep = {})
+        val r = client.runToolLoop("s", listOf(ContentBlock.Text("g")), tools, { name, _ ->
+            if (name == "observe") ToolOutcome.text("screen") else ToolOutcome.terminal("ok")
+        }, maxSteps = 10, costCapUsd = 1.0)
+        assertEquals(LoopStatus.TERMINATED, r.status)
+        assertEquals(listOf("tool_use"), thinkingTypes(api.requests[2])[0])
+    }
+
     @Test fun stopsAtTheCostCap() = runBlocking {
         val api = FakeApi(MutableList(10) { toolUse("t$it", "observe", "{}", inTok = 200_000, outTok = 2000) })
         val client = ClaudeClient({ "k" }, { "claude-sonnet-5-5" }, transport = api, sleep = {})

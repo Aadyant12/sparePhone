@@ -144,6 +144,7 @@ class ClaudeClient(
         val prunable = mutableListOf<String>()
         var steps = 0
         var nudged = false
+        var thinkingStripped = false
         var lastText: String? = null
 
         fun result(status: LoopStatus, tool: String? = null, input: JsonObject? = null, error: String? = null) =
@@ -165,6 +166,14 @@ class ClaudeClient(
             val reply = try {
                 call(body)
             } catch (e: LlmException) {
+                // Safety net: if the API still rejects a thinking block whose history changed, drop every
+                // thinking block once and retry. They are the model's scratch work; the tool calls stay.
+                if (!thinkingStripped && e.message?.contains("signature") == true) {
+                    Log.w("Claude rejected a thinking block signature; dropping thinking blocks and retrying")
+                    stripThinking(messages, fromIndex = 0)
+                    thinkingStripped = true
+                    continue
+                }
                 return result(LoopStatus.ERROR, error = e.message)
             }
             meter.add(reply.usage)
@@ -223,6 +232,7 @@ class ClaudeClient(
     private fun pruneObservations(messages: MutableList<JsonObject>, prunable: List<String>) {
         if (prunable.size <= keepObservations) return
         val collapse = prunable.dropLast(keepObservations).toSet()
+        var firstChanged = -1
         for (i in messages.indices) {
             val msg = messages[i]
             if (msg.str("role") != "user") continue
@@ -239,7 +249,27 @@ class ClaudeClient(
                     }
                 } else el
             }
-            if (changed) messages[i] = JsonObject(msg + ("content" to JsonArray(newContent)))
+            if (changed) {
+                messages[i] = JsonObject(msg + ("content" to JsonArray(newContent)))
+                if (firstChanged < 0) firstChanged = i
+            }
+        }
+        // A thinking block is signed against everything before it. Once an earlier screen is collapsed, the
+        // thinking blocks that follow no longer match their history and the API rejects them (400 "Invalid
+        // signature"), so drop them from every assistant turn after the first change.
+        if (firstChanged >= 0) stripThinking(messages, firstChanged + 1)
+    }
+
+    /** Removes thinking and redacted_thinking blocks from assistant messages at or after [fromIndex]. */
+    private fun stripThinking(messages: MutableList<JsonObject>, fromIndex: Int) {
+        for (i in fromIndex until messages.size) {
+            val msg = messages[i]
+            if (msg.str("role") != "assistant") continue
+            val content = msg["content"] as? JsonArray ?: continue
+            val kept = content.filter { (it as? JsonObject)?.str("type") !in THINKING_TYPES }
+            if (kept.size == content.size) continue
+            val safe = kept.ifEmpty { listOf(buildJsonObject { put("type", "text"); put("text", "(thinking omitted)") }) }
+            messages[i] = JsonObject(msg + ("content" to JsonArray(safe)))
         }
     }
 
@@ -268,5 +298,6 @@ class ClaudeClient(
 
     companion object {
         const val PLACEHOLDER = "[older screen omitted to save tokens]"
+        private val THINKING_TYPES = setOf("thinking", "redacted_thinking")
     }
 }
