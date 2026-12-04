@@ -143,6 +143,18 @@ class DefaultCompiler(
                 steps = substitute(steps, pn, listOf(value))
             }
         }
+        // A parameter must change what the skill does. One that only appears in the approval text would make the
+        // approval lie (asked "add an alarm for 7:30?", it would still save the picker's default time), so drop it
+        // and put the recorded value back into the text.
+        val unused = params.filter { p -> !usesParam(steps, p.name) }
+        if (unused.isNotEmpty()) {
+            unused.forEach { p ->
+                val token = "{{${p.name}}}"
+                steps = steps.map { st -> if (st is Step.ConfirmGate) st.copy(summary = st.summary.replace(token, p.default ?: "")) else st }
+                notes += "dropped parameter '${p.name}': no step uses it (the teach run never typed or picked that value)"
+            }
+            params.removeAll(unused)
+        }
         // Every read output gets a validator; fall back to "non-empty string".
         steps.filterIsInstance<Step.Read>().forEach { r -> outputs.getOrPut(r.into) { OutputSpec(type = "string", minLength = 1) } }
         outputs.keys.retainAll(steps.filterIsInstance<Step.Read>().map { it.into }.toSet())
@@ -349,6 +361,12 @@ class DefaultCompiler(
     companion object {
         const val SAME_SCREEN = 0.85
         private val ACTION_TOOLS = setOf("launch", "tap", "type", "scroll", "back", "read")
+
+        /** True if any step other than an approval gate refers to {{name}}. */
+        fun usesParam(steps: List<Step>, name: String): Boolean {
+            val token = "{{$name}}"
+            return steps.any { it !is Step.ConfirmGate && SkillCodec.stepToJson(it).toString().contains(token) }
+        }
 
         /** Replaces occurrences of any of [values] with {{name}} in typed text and selector labels. */
         fun substitute(steps: List<Step>, name: String, values: List<String>): List<Step> {

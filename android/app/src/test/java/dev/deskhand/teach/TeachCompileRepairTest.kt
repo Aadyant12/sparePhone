@@ -118,6 +118,38 @@ class TeachCompileRepairTest {
         return app
     }
 
+    @Test fun actSkillsCannotTapOkThatCreatesSomething() = runBlocking {
+        // Regression: a real teach run on Google Clock tapped the time picker's OK and created an alarm.
+        val app = FakeApp(clock)
+        app.app("com.clock", "alarms")
+        app.screen("alarms", "com.clock", FakeNode(id = "com.clock:id/fab", desc = "Add alarm", click = true, cls = "android.widget.Button", onTap = { "picker" }))
+        app.screen(
+            "picker", "com.clock",
+            FakeNode(id = "android:id/am_label", text = "a.m.", click = true),
+            FakeNode(id = "android:id/button2", text = "Cancel", click = true, cls = "android.widget.Button", onTap = { "alarms" }),
+            FakeNode(id = "android:id/button1", text = "OK", click = true, cls = "android.widget.Button", onTap = { "created" }),
+        )
+        app.screen("created", "com.clock", FakeNode(text = "Alarm set for 12 hours from now"))
+        val script = listOf(
+            tapOn("desc=\"Add alarm\""), // allowed: opens the picker, commits nothing
+            tapOn("\"a.m.\""),
+            tapOn("\"OK\""), // refused by the guard
+            { s: String -> "done" to J.obj("final_ref" to Regex("final_ref=\"(n\\d+)\"").find(s)!!.groupValues[1]) },
+        )
+        val trace = teacher(app, ScriptedLlm(script)).teach(
+            TeachRequest("com.clock", "Add an alarm for 6:00 am", SkillKind.ACT, paramHints = mapOf("time" to "6:00")), "t-ok",
+        )
+        assertEquals(trace.reason, TraceStatus.DONE, trace.status)
+        assertEquals("picker", app.current) // OK was never tapped, so no alarm was created
+        assertEquals("OK", trace.finalNode!!.text)
+
+        // The run never set a time, so "time" must not become a parameter that only the approval text uses.
+        val skill = DefaultCompiler(runner(app), null).compile(trace).skill!!
+        assertTrue(skill.params.isEmpty())
+        val gate = skill.steps.filterIsInstance<Step.ConfirmGate>().single()
+        assertTrue(gate.summary, gate.summary.contains("6:00") && !gate.summary.contains("{{"))
+    }
+
     @Test fun actSkillsStopBeforeTheFinalTapAndGetAGate() = runBlocking {
         val app = messagingApp()
         val script = listOf(

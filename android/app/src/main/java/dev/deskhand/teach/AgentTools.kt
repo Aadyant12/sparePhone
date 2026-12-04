@@ -176,7 +176,10 @@ class AgentTools(
     companion object {
         private val NAME_RE = Regex("^[A-Za-z_][A-Za-z0-9_]{0,40}$")
         val IRREVERSIBLE = Regex(
-            "^(send|pay|pay now|buy|buy now|purchase|place order|order now|book|book now|reserve|confirm|delete|remove|submit|post|publish|checkout|transfer|unsubscribe)\\b",
+            // Buttons that commit a change. OK/Save/Done/Set/Create etc. count: closing a form with them is what
+            // actually creates or saves the thing (a teach run once tapped a time picker's OK and created an alarm).
+            "^(send|pay|pay now|buy|buy now|purchase|place order|order now|book|book now|reserve|confirm|delete|remove|submit|post|publish|checkout|transfer|unsubscribe" +
+                "|ok|okay|save|done|set|apply|yes|create|finish|update|share|sign|accept|agree|approve)\\b",
             RegexOption.IGNORE_CASE,
         )
 
@@ -198,7 +201,7 @@ class AgentTools(
             ToolDef("read", "Record the text of a node as a named output of the skill (snake_case name).",
                 schema("""{"ref":{"type":"string"},"name":{"type":"string"}}""", """["ref","name"]""")),
             if (kind == SkillKind.ACT) {
-                ToolDef("done", "Finish. Set final_ref to the final irreversible button (send/pay/book/delete/confirm...) that you did NOT tap.",
+                ToolDef("done", "Finish. Set final_ref to the final button that commits the change (send/pay/book/delete/confirm, or the OK/Save/Done that creates or saves it) that you did NOT tap.",
                     schema("""{"final_ref":{"type":"string"},"summary":{"type":"string"}}""", """["final_ref"]"""))
             } else {
                 ToolDef("done", "Finish once every needed value has been recorded with read.",

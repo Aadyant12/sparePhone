@@ -116,8 +116,10 @@ class LlmTeacher(
             } else {
                 append(
                     """
-                    This is an ACT skill: do every step needed EXCEPT the final irreversible action (send, pay, buy, book, delete, submit, confirm).
-                    Stop when that final button is on screen and call done with final_ref set to its ref. The user approves that tap later.
+                    This is an ACT skill: do every step needed EXCEPT the final action that commits the change (send, pay, buy, book, delete,
+                    submit, confirm, and also OK / Save / Done / Set / Create when that button closes a form and saves or creates something,
+                    e.g. the OK of a time picker that creates an alarm). Stop when that final button is on screen and call done with
+                    final_ref set to its ref. Never tap it: the user approves that tap later. To dismiss an unrelated popup, use back.
                     """.trimIndent(),
                 )
             }
