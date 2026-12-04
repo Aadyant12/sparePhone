@@ -1,0 +1,20 @@
+# Deskhand laptop agent config. Copy to ~/.config/deskhand/agent.toml (or pass --config PATH).
+
+# The phone's WebSocket endpoint. The phone shows its address in Deskhand → Settings.
+phone_url = "ws://192.168.1.50:8790/ws"
+
+# The *laptop pairing token* from Deskhand → Settings (it only opens /ws; it is not the admin token).
+token = "paste-the-laptop-token-here"
+
+# Seconds between CPU/RAM/GPU reports. The active app is reported as soon as it changes.
+stats_interval = 2.0
+
+[shell]
+# Deck buttons of type {"type": "shell", "name": "..."} can run ONLY the commands named here.
+# Each command is an argument list and runs without a shell, with a 30 s timeout.
+# lock_screen = ["pmset", "displaysleepnow"]
+# pull_notes = ["git", "-C", "/Users/me/notes", "pull", "--ff-only"]
+
+[apps]
+# Optional aliases from the names used in the dock layout to what your OS opener expects.
+# code = "Visual Studio Code"

@@ -1,0 +1,18 @@
+{
+  "id": "broken-battery",
+  "version": 1,
+  "name": "Battery percentage (deliberately broken selector)",
+  "description": "M2 check: must fail at step 2 with a clear record of what was on screen.",
+  "app": { "package": "com.android.settings" },
+  "kind": "read",
+  "risk": "low",
+  "params": [],
+  "steps": [
+    { "op": "launch", "package": "com.android.settings", "fresh": true },
+    { "op": "waitFor", "sel": { "text": "Battery" }, "timeoutMs": 8000 },
+    { "op": "waitFor", "sel": { "id": "android:id/this_id_does_not_exist" }, "timeoutMs": 3000 },
+    { "op": "read", "sel": { "id": "android:id/this_id_does_not_exist" }, "into": "battery_percent" }
+  ],
+  "outputs": { "battery_percent": { "type": "string", "minLength": 1 } },
+  "schedule": { "nightlyCheck": false }
+}

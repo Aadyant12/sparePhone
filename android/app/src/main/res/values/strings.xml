@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Deskhand</string>
+    <string name="a11y_label">Deskhand skills</string>
+    <string name="a11y_description">Lets Deskhand read the screen and tap, type and scroll in other apps to run the skills you teach it. Everything runs on this phone.</string>
+</resources>

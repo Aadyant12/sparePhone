@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Deskhand</title>
+<link rel="stylesheet" href="dock.css">
+</head>
+<body>
+<header class="top">
+  <div class="clock"><span id="time">--:--</span><span id="date"></span></div>
+  <div class="status" id="status"></div>
+  <div class="actions">
+    <a class="icon" href="edit.html" title="Edit layout">✎</a>
+    <button class="icon" id="settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main>
+  <section id="widgets" class="grid"></section>
+
+  <section class="deck" id="laptop-deck">
+    <h2><span class="dot" id="laptop-dot"></span><span id="deck-title">Laptop</span><span class="sub" id="deck-app"></span></h2>
+    <div class="buttons" id="deck-buttons"></div>
+  </section>
+
+  <section class="deck" id="work-deck">
+    <h2><span class="dot" id="work-dot"></span>Work laptop<span class="sub" id="work-state"></span></h2>
+    <div class="buttons" id="work-buttons"></div>
+  </section>
+</main>
+
+<div id="busy" class="busy hidden"><div class="busy-card"><div class="spinner"></div><div id="busy-label">Running…</div></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="dock.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[project]
+name = "deskhand-agent"
+version = "0.1.0"
+description = "Laptop agent for Deskhand: runs deck actions from the desk phone and reports stats"
+requires-python = ">=3.11"
+dependencies = [
+    "websockets>=13.0",  # WebSocket client to the phone (/ws)
+    "psutil>=5.9",       # CPU/RAM stats and process names
+    "pynput>=1.7.6",     # key combos, typing and media keys
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+deskhand-agent = "deskhand_agent.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["deskhand_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

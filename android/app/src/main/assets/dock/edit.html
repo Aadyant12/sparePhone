@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Deskhand · layout</title>
+<link rel="stylesheet" href="dock.css">
+</head>
+<body>
+<header class="top">
+  <div class="clock"><span style="font-size:24px">Dock layout</span><span id="date">Edit as JSON, then Save</span></div>
+</header>
+<div class="editor">
+  <div class="toolbar">
+    <a href="index.html">← Back</a>
+    <button id="format">Format</button>
+    <button id="reset">Load default</button>
+    <button id="save" class="primary">Save</button>
+  </div>
+  <div id="problems" class="problems"></div>
+  <textarea id="json" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  <div class="label">Your skills and their outputs</div>
+  <div id="skills" class="help"></div>
+  <div class="label">Widget and button reference</div>
+  <div class="help">widgets:
+  {"type":"value","skill":"ID","output":"NAME","label":"…","suffix":"%"}
+  {"type":"list","label":"…","items":[{"skill":"ID","output":"NAME","label":"…"}]}
+  {"type":"button","label":"…","run":"SKILL_ID"}                    runs a skill (no approval: you tapped it)
+  {"type":"button","label":"…","deck":"laptop","action":{…}}         one laptop action
+  {"type":"health"}   {"type":"laptop"}
+deckPages (laptop, chosen by the active app name; "*" = default):
+  {"match":"Code","label":"VS Code","buttons":[{"label":"…","action":{…}}]}
+workDeck (Bluetooth keyboard; keys, media and text only):
+  {"buttons":[{"label":"Mute","action":{"type":"keys","keys":"ctrl+shift+m"}}]}
+actions:
+  {"type":"keys","keys":"cmd+shift+p"}   {"type":"media","key":"play_pause|next|previous|volume_up|volume_down|mute"}
+  {"type":"url","url":"https://…"}  {"type":"app","name":"Slack"}  {"type":"clipboard","text":"…"}
+  {"type":"shell","name":"NAME_FROM_AGENT_CONFIG"}  {"type":"text","text":"…"}</div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="edit.js"></script>
+</body>
+</html>

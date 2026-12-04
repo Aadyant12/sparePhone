@@ -1,0 +1,58 @@
+{
+  "widgets": [
+    { "type": "value", "skill": "settings-battery", "output": "battery_percent", "label": "Battery", "suffix": "%" },
+    { "type": "value", "skill": "clock-next-alarm", "output": "next_alarm", "label": "Next alarm" },
+    { "type": "button", "label": "Refresh battery", "run": "settings-battery" },
+    { "type": "laptop", "label": "Laptop" },
+    { "type": "health", "label": "Skill health" }
+  ],
+  "deckPages": [
+    {
+      "match": "Code", "label": "VS Code",
+      "buttons": [
+        { "label": "Command palette", "action": { "type": "keys", "keys": "cmd+shift+p" } },
+        { "label": "Terminal", "action": { "type": "keys", "keys": "ctrl+`" } },
+        { "label": "Run / debug", "action": { "type": "keys", "keys": "f5" } },
+        { "label": "Save all", "action": { "type": "keys", "keys": "cmd+alt+s" } }
+      ]
+    },
+    {
+      "match": "zoom", "label": "Zoom",
+      "buttons": [
+        { "label": "Mute", "action": { "type": "keys", "keys": "cmd+shift+a" } },
+        { "label": "Video", "action": { "type": "keys", "keys": "cmd+shift+v" } },
+        { "label": "Share screen", "action": { "type": "keys", "keys": "cmd+shift+s" } }
+      ]
+    },
+    {
+      "match": "Chrome", "label": "Browser",
+      "buttons": [
+        { "label": "New tab", "action": { "type": "keys", "keys": "cmd+t" } },
+        { "label": "Reopen tab", "action": { "type": "keys", "keys": "cmd+shift+t" } },
+        { "label": "Claude", "action": { "type": "url", "url": "https://claude.ai" } }
+      ]
+    },
+    {
+      "match": "*", "label": "Laptop",
+      "buttons": [
+        { "label": "Play / pause", "action": { "type": "media", "key": "play_pause" } },
+        { "label": "Next", "action": { "type": "media", "key": "next" } },
+        { "label": "Vol −", "action": { "type": "media", "key": "volume_down" } },
+        { "label": "Vol +", "action": { "type": "media", "key": "volume_up" } },
+        { "label": "Open Claude", "action": { "type": "url", "url": "https://claude.ai" } },
+        { "label": "VS Code", "action": { "type": "app", "name": "Visual Studio Code" } }
+      ]
+    }
+  ],
+  "workDeck": {
+    "buttons": [
+      { "label": "Teams mute (Win)", "action": { "type": "keys", "keys": "ctrl+shift+m" } },
+      { "label": "Teams mute (Mac)", "action": { "type": "keys", "keys": "cmd+shift+m" } },
+      { "label": "Zoom mute (Win)", "action": { "type": "keys", "keys": "alt+a" } },
+      { "label": "Play / pause", "action": { "type": "media", "key": "play_pause" } },
+      { "label": "Vol −", "action": { "type": "media", "key": "volume_down" } },
+      { "label": "Vol +", "action": { "type": "media", "key": "volume_up" } },
+      { "label": "Sign-off", "action": { "type": "text", "text": "Thanks,\nAadyant" } }
+    ]
+  }
+}

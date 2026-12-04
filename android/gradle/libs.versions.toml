@@ -1,0 +1,18 @@
+# Pinned versions. Every dependency here is justified in CLAUDE.md ("Dependencies").
+# AGP 8.13.2 + Gradle 8.14.3 + Kotlin 2.2.20 is a known-good combination; Android Studio's
+# upgrade assistant can move the project to AGP 9.x later (built-in Kotlin) if you want.
+[versions]
+agp = "8.13.2"
+kotlin = "2.2.20"
+coroutines = "1.10.2"
+serialization = "1.9.0"
+junit = "4.13.2"
+
+[libraries]
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

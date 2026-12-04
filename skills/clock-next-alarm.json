@@ -1,0 +1,80 @@
+{
+  "id": "clock-next-alarm",
+  "version": 4,
+  "name": "Next alarm (first one switched on)",
+  "description": "Opens Google Clock's Alarms tab and reads the time of the first alarm whose switch is on. Clock sometimes reopens on World clock (which also uses digital_clock ids), so it taps the Alarms tab until an alarm switch is visible.",
+  "app": {
+    "package": "com.google.android.deskclock"
+  },
+  "kind": "read",
+  "risk": "low",
+  "params": [],
+  "steps": [
+    {
+      "op": "launch",
+      "package": "com.google.android.deskclock",
+      "fresh": true
+    },
+    {
+      "op": "waitFor",
+      "sel": {
+        "id": "com.google.android.deskclock:id/tab_menu_alarm"
+      },
+      "timeoutMs": 8000
+    },
+    {
+      "op": "tap",
+      "sel": {
+        "id": "com.google.android.deskclock:id/tab_menu_alarm"
+      },
+      "optional": true
+    },
+    {
+      "op": "waitFor",
+      "sel": {
+        "id": "com.google.android.deskclock:id/onoff"
+      },
+      "timeoutMs": 2500,
+      "optional": true
+    },
+    {
+      "op": "tap",
+      "sel": {
+        "id": "com.google.android.deskclock:id/tab_menu_alarm"
+      },
+      "optional": true
+    },
+    {
+      "op": "waitFor",
+      "sel": {
+        "id": "com.google.android.deskclock:id/digital_clock",
+        "sibling": {
+          "id": "com.google.android.deskclock:id/onoff",
+          "checked": true
+        }
+      },
+      "timeoutMs": 5000
+    },
+    {
+      "op": "read",
+      "sel": {
+        "id": "com.google.android.deskclock:id/digital_clock",
+        "sibling": {
+          "id": "com.google.android.deskclock:id/onoff",
+          "checked": true
+        }
+      },
+      "into": "next_alarm"
+    }
+  ],
+  "outputs": {
+    "next_alarm": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:\\d{2}"
+    }
+  },
+  "schedule": {
+    "refreshMinutes": 60,
+    "nightlyCheck": true
+  }
+}
